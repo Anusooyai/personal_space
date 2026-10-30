@@ -61,8 +61,6 @@ export default function SearchPage() {
   const [txs, setTxs]       = useState([])
   const inputRef = useRef(null)
 
-  useEffect(() => { inputRef.current?.focus() }, [])
-
   // Load all data once
   useEffect(() => {
     db.notes.filter(n => !n.deleted).toArray().then(setNotes)

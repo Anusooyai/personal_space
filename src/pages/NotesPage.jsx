@@ -7,13 +7,13 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, ChevronRight, Search, Folder, Trash2, MoreHorizontal, Check, X } from 'lucide-react'
-import { db, createFolder, renameFolder, deleteFolder } from '../db/db'
+import { db, createFolder, renameFolder, deleteFolderSafely } from '../db/db'
 
 // ── Emoji list for the picker when creating/editing folders ───
 const EMOJI_OPTIONS = ['📓','🎓','💡','📖','🛍️','🌱','🏠','💼','🎨','✈️','❤️','⭐','🎵','🍜','📸','🏋️','💊','🌸']
 
 // ── A single folder row ───────────────────────────────────────
-function FolderRow({ folder, noteCount, onPress, onEdit, onDelete }) {
+function FolderRow({ folder, noteCount, onPress, onEdit, onDelete, canDelete = true }) {
   const [showMenu, setShowMenu] = useState(false)
 
   return (
@@ -87,13 +87,17 @@ function FolderRow({ folder, noteCount, onPress, onEdit, onDelete }) {
           >
             ✏️ Rename
           </button>
-          <div className="divider" />
-          <button
-            onClick={() => { setShowMenu(false); onDelete() }}
-            style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '12px 16px', minHeight: 44, textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: 14, color: '#FF3B30' }}
-          >
-            🗑️ Delete folder
-          </button>
+          {canDelete && (
+            <>
+              <div className="divider" />
+              <button
+                onClick={() => { setShowMenu(false); onDelete() }}
+                style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '12px 16px', minHeight: 44, textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: 14, color: '#FF3B30' }}
+              >
+                🗑️ Delete folder
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -198,28 +202,161 @@ function FolderModal({ initial = null, onSave, onClose }) {
   )
 }
 
-// ── Delete confirmation dialog ────────────────────────────────
-function ConfirmDialog({ message, onConfirm, onCancel }) {
+// ── Delete Folder Dialog ──────────────────────────────────────
+function DeleteFolderDialog({ target, onConfirm, onCancel }) {
+  const { folder, activeCount, trashedCount, otherFolders } = target
+  const folderName = folder.name.replace(/^\S+\s/, '')
+  const totalNotes = activeCount + trashedCount
+
+  const [action, setAction] = useState(otherFolders.length > 0 ? 'move' : 'trash')
+  const [destId, setDestId] = useState(otherFolders[0]?.id || '')
+
+  const isFormValid = action === 'trash' || (action === 'move' && (destId || otherFolders.length === 0))
+
   return (
     <div
       style={{
         position: 'fixed', inset: 0, zIndex: 300,
         background: 'rgba(0,0,0,.5)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 24,
+        padding: 20,
       }}
     >
-      <div className="card" style={{ padding: 24, maxWidth: 320, width: '100%', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <p style={{ fontSize: 15, color: 'var(--text-primary)', lineHeight: 1.5 }}>{message}</p>
-        <div style={{ display: 'flex', gap: 10 }}>
+      <div
+        className="card"
+        style={{
+          padding: 22, maxWidth: 360, width: '100%',
+          display: 'flex', flexDirection: 'column', gap: 14,
+        }}
+      >
+        <h3 className="title-serif" style={{ fontSize: 18, margin: 0, color: 'var(--text-primary)' }}>
+          Delete folder &ldquo;{folderName}&rdquo;?
+        </h3>
+
+        {totalNotes === 0 ? (
+          <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
+            This folder is empty. It will be permanently removed.
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
+              It contains <strong>{activeCount} note{activeCount === 1 ? '' : 's'}</strong>
+              {trashedCount > 0 ? ` (${trashedCount} in Recently Deleted)` : ''}. Choose what to do before deleting:
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {/* Option 1: Move notes */}
+              <label
+                onClick={() => setAction('move')}
+                style={{
+                  display: 'flex', flexDirection: 'column', gap: 6,
+                  padding: '10px 12px', borderRadius: 12,
+                  border: action === 'move' ? '1.5px solid var(--accent)' : '1px solid var(--divider)',
+                  background: action === 'move' ? 'var(--accent-soft)' : 'var(--bg-card2)',
+                  cursor: 'pointer',
+                  minHeight: 44,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input
+                    type="radio"
+                    name="delete-action"
+                    checked={action === 'move'}
+                    onChange={() => setAction('move')}
+                    style={{ accentColor: 'var(--accent)', cursor: 'pointer' }}
+                  />
+                  <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                    Move notes to another folder
+                  </span>
+                </div>
+
+                {action === 'move' && (
+                  <div style={{ paddingLeft: 24, paddingTop: 4 }}>
+                    {otherFolders.length > 0 ? (
+                      <select
+                        value={destId}
+                        onChange={e => setDestId(e.target.value)}
+                        style={{
+                          width: '100%', padding: '8px 10px', borderRadius: 8,
+                          border: '1px solid var(--divider)', background: 'var(--bg-card)',
+                          color: 'var(--text-primary)', fontSize: 13, fontFamily: 'var(--font-sans)',
+                          cursor: 'pointer', outline: 'none',
+                        }}
+                      >
+                        {otherFolders.map(f => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                        A new default &ldquo;Notes&rdquo; folder will be created.
+                      </span>
+                    )}
+                  </div>
+                )}
+              </label>
+
+              {/* Option 2: Move to Recently Deleted */}
+              <label
+                onClick={() => setAction('trash')}
+                style={{
+                  display: 'flex', flexDirection: 'column', gap: 4,
+                  padding: '10px 12px', borderRadius: 12,
+                  border: action === 'trash' ? '1.5px solid #FF3B30' : '1px solid var(--divider)',
+                  background: action === 'trash' ? '#FF3B3012' : 'var(--bg-card2)',
+                  cursor: 'pointer',
+                  minHeight: 44,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input
+                    type="radio"
+                    name="delete-action"
+                    checked={action === 'trash'}
+                    onChange={() => setAction('trash')}
+                    style={{ accentColor: '#FF3B30', cursor: 'pointer' }}
+                  />
+                  <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                    Move notes to Recently Deleted
+                  </span>
+                </div>
+                <div style={{ paddingLeft: 24, fontSize: 12, color: 'var(--text-tertiary)' }}>
+                  Soft delete (recoverable for 30 days)
+                </div>
+              </label>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
           <button
             onClick={onCancel}
-            style={{ flex: 1, minHeight: 44, padding: '11px', borderRadius: 12, border: '1.5px solid var(--divider)', background: 'var(--bg-card2)', cursor: 'pointer', fontSize: 14, color: 'var(--text-secondary)' }}
-          >Cancel</button>
+            style={{
+              flex: 1, minHeight: 44, padding: '11px', borderRadius: 12,
+              border: '1.5px solid var(--divider)', background: 'var(--bg-card2)',
+              cursor: 'pointer', fontSize: 14, color: 'var(--text-secondary)',
+            }}
+          >
+            Cancel
+          </button>
           <button
-            onClick={onConfirm}
-            style={{ flex: 1, minHeight: 44, padding: '11px', borderRadius: 12, border: 'none', background: '#FF3B30', cursor: 'pointer', fontSize: 14, fontWeight: 600, color: '#fff' }}
-          >Delete</button>
+            disabled={!isFormValid}
+            onClick={() => onConfirm({
+              action: totalNotes === 0 ? 'none' : action,
+              destinationFolderId: destId,
+            })}
+            style={{
+              flex: 1, minHeight: 44, padding: '11px', borderRadius: 12,
+              border: 'none', background: '#FF3B30',
+              cursor: isFormValid ? 'pointer' : 'not-allowed',
+              fontSize: 14, fontWeight: 600, color: '#fff',
+              opacity: isFormValid ? 1 : 0.5,
+            }}
+          >
+            Delete
+          </button>
         </div>
       </div>
     </div>
@@ -234,7 +371,8 @@ export default function NotesPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [showNewModal,setShowNewModal]= useState(false)
   const [editFolder,  setEditFolder]  = useState(null) // folder being renamed
-  const [deleteTarget,setDeleteTarget]= useState(null) // folder to delete
+  const [deleteTarget,setDeleteTarget]= useState(null) // { folder, activeCount, trashedCount, otherFolders }
+  const [toastMessage,setToastMessage]= useState(null)
 
   // Load folders and note counts from IndexedDB
   const loadData = useCallback(async () => {
@@ -272,11 +410,57 @@ export default function NotesPage() {
     loadData()
   }
 
-  const handleDeleteFolder = async () => {
+  const handleInitiateDelete = async (folder) => {
+    if (folders.length <= 1) return
+
+    const activeCount = await db.notes
+      .where('folderId').equals(folder.id)
+      .filter(n => !n.deleted)
+      .count()
+
+    const trashedCount = await db.notes
+      .where('folderId').equals(folder.id)
+      .filter(n => n.deleted)
+      .count()
+
+    const otherFolders = folders.filter(f => f.id !== folder.id)
+
+    setDeleteTarget({
+      folder,
+      activeCount,
+      trashedCount,
+      otherFolders,
+    })
+  }
+
+  const handleExecuteDelete = async ({ action, destinationFolderId }) => {
     if (!deleteTarget) return
-    await deleteFolder(deleteTarget.id)
-    setDeleteTarget(null)
-    loadData()
+    try {
+      const folderName = deleteTarget.folder.name.replace(/^\S+\s/, '')
+      const activeCount = deleteTarget.activeCount
+      const destFolder = deleteTarget.otherFolders.find(f => f.id === destinationFolderId)
+      const destName = destFolder ? destFolder.name.replace(/^\S+\s/, '') : 'Notes'
+
+      await deleteFolderSafely({
+        folderId: deleteTarget.folder.id,
+        action,
+        destinationFolderId,
+      })
+
+      setDeleteTarget(null)
+      await loadData()
+
+      if (action === 'move') {
+        setToastMessage(`Folder deleted. ${activeCount} note${activeCount === 1 ? '' : 's'} moved to ${destName}.`)
+      } else if (action === 'trash') {
+        setToastMessage(`Folder deleted. ${activeCount} note${activeCount === 1 ? '' : 's'} moved to Recently Deleted.`)
+      } else {
+        setToastMessage(`Folder "${folderName}" deleted.`)
+      }
+      setTimeout(() => setToastMessage(null), 3500)
+    } catch (err) {
+      alert('Failed to delete folder: ' + err.message)
+    }
   }
 
   // Filter folders by search query (searches folder names)
@@ -286,6 +470,30 @@ export default function NotesPage() {
 
   return (
     <div className="page-content page-enter" style={{ paddingBottom: 80 }}>
+
+      {/* ── Toast message ───────────────────────────────────── */}
+      {toastMessage && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 84,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'var(--bg-card)',
+            color: 'var(--text-primary)',
+            padding: '10px 16px',
+            borderRadius: 14,
+            boxShadow: 'var(--shadow-float)',
+            border: '1px solid var(--divider)',
+            fontSize: 13,
+            fontWeight: 600,
+            zIndex: 400,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {toastMessage}
+        </div>
+      )}
 
       {/* ── Header ─────────────────────────────────────────── */}
       <div style={{ padding: '52px 20px 8px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -371,9 +579,10 @@ export default function NotesPage() {
                 <FolderRow
                   folder={folder}
                   noteCount={noteCounts[folder.id] || 0}
+                  canDelete={folders.length > 1}
                   onPress={() => navigate(`/notes/folder/${folder.id}`)}
                   onEdit={() => setEditFolder({ ...folder, rawName: folder.name.replace(/^\S+\s/, '') })}
-                  onDelete={() => setDeleteTarget(folder)}
+                  onDelete={() => handleInitiateDelete(folder)}
                 />
                 {i < filteredFolders.length - 1 && <div className="divider" style={{ marginLeft: 64 }} />}
               </React.Fragment>
@@ -408,9 +617,9 @@ export default function NotesPage() {
         />
       )}
       {deleteTarget && (
-        <ConfirmDialog
-          message={`Delete "${deleteTarget.name.replace(/^\S+\s/, '')}"? All notes inside will also be deleted.`}
-          onConfirm={handleDeleteFolder}
+        <DeleteFolderDialog
+          target={deleteTarget}
+          onConfirm={handleExecuteDelete}
           onCancel={() => setDeleteTarget(null)}
         />
       )}

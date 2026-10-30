@@ -228,11 +228,73 @@ export async function renameFolder(id, name, emoji) {
   return db.folders.update(id, { name: `${emoji} ${name}`, emoji })
 }
 
-/** Delete a folder and all its notes */
-export async function deleteFolder(id) {
-  await db.notes.where('folderId').equals(id).delete()
-  await db.folders.delete(id)
+/**
+ * Safely delete a folder in a single atomic Dexie read-write transaction.
+ * Never hard-deletes user notes.
+ * @param {Object} options
+ * @param {string} options.folderId - ID of folder to delete
+ * @param {'none'|'move'|'trash'} options.action - Action for active notes in this folder
+ * @param {string} [options.destinationFolderId] - Destination folder ID for moved notes or trashed note reassignments
+ */
+export async function deleteFolderSafely({ folderId, action = 'none', destinationFolderId = null }) {
+  await db.transaction('rw', [db.folders, db.notes], async () => {
+    const now = Date.now()
+
+    // Determine a fallback destination folder if needed
+    let targetDestId = destinationFolderId
+    if (!targetDestId && (action === 'move' || action === 'trash')) {
+      const otherFolder = await db.folders.where('id').notEqual(folderId).first()
+      if (otherFolder) {
+        targetDestId = otherFolder.id
+      } else if (action === 'move') {
+        // Create a default 'Notes' folder if moving notes with no other folder
+        targetDestId = 'f_' + Date.now()
+        await db.folders.add({
+          id: targetDestId,
+          name: '📓 Notes',
+          emoji: '📓',
+          sortOrder: 0,
+          createdAt: now,
+        })
+      }
+    }
+
+    // 1. Handle active notes
+    if (action === 'move') {
+      if (!targetDestId) {
+        throw new Error('A destination folder is required to move notes.')
+      }
+      await db.notes
+        .where('folderId').equals(folderId)
+        .filter(n => !n.deleted)
+        .modify({ folderId: targetDestId })
+    } else if (action === 'trash') {
+      await db.notes
+        .where('folderId').equals(folderId)
+        .filter(n => !n.deleted)
+        .modify({
+          deleted: true,
+          deletedAt: now,
+          ...(targetDestId ? { folderId: targetDestId } : {}),
+        })
+    }
+
+    // 2. Reassign any notes already in Recently Deleted that point to this folder
+    // This guarantees that "Restore Note" works and no orphaned references exist.
+    if (targetDestId) {
+      await db.notes
+        .where('folderId').equals(folderId)
+        .filter(n => n.deleted)
+        .modify({ folderId: targetDestId })
+    }
+
+    // 3. Remove the folder record
+    await db.folders.delete(folderId)
+  })
 }
+
+// Backward-compatible alias for existing imports
+export const deleteFolder = deleteFolderSafely
 
 // ── Auto-purge notes older than 30 days from Recently Deleted ─
 export async function purgeOldDeletedNotes() {
