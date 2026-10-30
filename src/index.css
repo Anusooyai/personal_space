@@ -1,0 +1,655 @@
+/* ============================================================
+   src/index.css  –  Global Design System
+   My Personal Space — Apple Notes–inspired, but fun 🩷
+   ============================================================ */
+
+/* Tailwind v4 import (replaces @tailwind directives) */
+@import "tailwindcss";
+
+/* ── Google Fonts ─────────────────────────────────────────── */
+/* Imported in index.html so they are available as CSS variables */
+
+/* ── CSS Custom Properties (Design Tokens) ────────────────── */
+/* These change per theme; components just use var(--accent) etc. */
+
+:root {
+  /* ---- Spacing & radius ---- */
+  --radius-card: 20px;
+  --radius-pill: 100px;
+  --radius-btn:  12px;
+
+  /* ---- Typography ---- */
+  --font-serif:  'Playfair Display', Georgia, serif;
+  --font-mono:   'JetBrains Mono', monospace;
+  --font-sans:   'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+
+  /* ---- Shadows ---- */
+  --shadow-card: 0 2px 16px rgba(0,0,0,.07);
+  --shadow-float:0 8px 32px rgba(0,0,0,.14);
+
+  /* ---- Transitions ---- */
+  --transition: 200ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ╔══════════════════════════════════════════════════╗
+   ║  THEME: Notes Yellow (default, light)            ║
+   ╚══════════════════════════════════════════════════╝ */
+[data-theme="yellow"][data-mode="light"],
+:root {                          /* fallback = yellow light */
+  --accent:        #FFCC02;      /* Apple Notes yellow */
+  --accent-dark:   #E6B800;
+  --accent-text:   #7A5C00;      /* text on yellow bg */
+  --accent-soft:   #FFF8CC;      /* very pale yellow tint */
+
+  --bg-page:       #F2F2F7;      /* iOS settings grey */
+  --bg-card:       #FFFFFF;
+  --bg-card2:      #F7F7FA;      /* alternate card */
+  --bg-header:     #E5E5EA;      /* pill section header */
+
+  --text-primary:  #1C1C1E;
+  --text-secondary:#636366;
+  --text-tertiary: #AEAEB2;
+
+  --divider:       rgba(60,60,67,.18);
+  --tab-bar-bg:    rgba(255,255,255,.85);
+}
+
+/* ╔══════════════════════════════════════════════════╗
+   ║  THEME: Notes Yellow — DARK                      ║
+   ╚══════════════════════════════════════════════════╝ */
+[data-theme="yellow"][data-mode="dark"] {
+  --accent:        #FFCC02;
+  --accent-dark:   #E6B800;
+  --accent-text:   #3D2E00;
+  --accent-soft:   #3A3000;
+
+  --bg-page:       #000000;
+  --bg-card:       #1C1C1E;
+  --bg-card2:      #2C2C2E;
+  --bg-header:     #3A3A3C;
+
+  --text-primary:  #FFFFFF;
+  --text-secondary:#AEAEB2;
+  --text-tertiary: #636366;
+
+  --divider:       rgba(255,255,255,.12);
+  --tab-bar-bg:    rgba(28,28,30,.92);
+}
+
+/* ╔══════════════════════════════════════════════════╗
+   ║  THEME: Pink Blush — LIGHT                       ║
+   ╚══════════════════════════════════════════════════╝ */
+[data-theme="pink"][data-mode="light"] {
+  --accent:        #FF6B9D;
+  --accent-dark:   #E0547E;
+  --accent-text:   #7A0038;
+  --accent-soft:   #FFF0F5;
+
+  --bg-page:       #FDF2F5;
+  --bg-card:       #FFFFFF;
+  --bg-card2:      #FDF5F8;
+  --bg-header:     #FADADD;
+
+  --text-primary:  #1C1C1E;
+  --text-secondary:#636366;
+  --text-tertiary: #AEAEB2;
+
+  --divider:       rgba(200,60,100,.15);
+  --tab-bar-bg:    rgba(255,255,255,.85);
+}
+
+[data-theme="pink"][data-mode="dark"] {
+  --accent:        #FF6B9D;
+  --accent-dark:   #E0547E;
+  --accent-text:   #3D0020;
+  --accent-soft:   #3A001A;
+
+  --bg-page:       #0D0006;
+  --bg-card:       #1C0D12;
+  --bg-card2:      #2C1A20;
+  --bg-header:     #3A2028;
+
+  --text-primary:  #FFFFFF;
+  --text-secondary:#AEAEB2;
+  --text-tertiary: #636366;
+
+  --divider:       rgba(255,100,150,.12);
+  --tab-bar-bg:    rgba(28,13,18,.92);
+}
+
+/* ╔══════════════════════════════════════════════════╗
+   ║  THEME: Lavender — LIGHT                         ║
+   ╚══════════════════════════════════════════════════╝ */
+[data-theme="lavender"][data-mode="light"] {
+  --accent:        #A78BFA;
+  --accent-dark:   #7C5FE8;
+  --accent-text:   #3B1FA8;
+  --accent-soft:   #F3EEFF;
+
+  --bg-page:       #F5F2FC;
+  --bg-card:       #FFFFFF;
+  --bg-card2:      #F8F5FE;
+  --bg-header:     #E8DEFF;
+
+  --text-primary:  #1C1C1E;
+  --text-secondary:#636366;
+  --text-tertiary: #AEAEB2;
+
+  --divider:       rgba(120,60,200,.15);
+  --tab-bar-bg:    rgba(255,255,255,.85);
+}
+
+[data-theme="lavender"][data-mode="dark"] {
+  --accent:        #A78BFA;
+  --accent-dark:   #7C5FE8;
+  --accent-text:   #1A0060;
+  --accent-soft:   #1E1040;
+
+  --bg-page:       #060010;
+  --bg-card:       #12101E;
+  --bg-card2:      #1E1A30;
+  --bg-header:     #2A2440;
+
+  --text-primary:  #FFFFFF;
+  --text-secondary:#AEAEB2;
+  --text-tertiary: #636366;
+
+  --divider:       rgba(160,120,255,.12);
+  --tab-bar-bg:    rgba(18,16,30,.92);
+}
+
+/* ╔══════════════════════════════════════════════════╗
+   ║  THEME: Mint — LIGHT                             ║
+   ╚══════════════════════════════════════════════════╝ */
+[data-theme="mint"][data-mode="light"] {
+  --accent:        #34C759;
+  --accent-dark:   #28A845;
+  --accent-text:   #0A4A1E;
+  --accent-soft:   #EDFFF3;
+
+  --bg-page:       #F0FAF3;
+  --bg-card:       #FFFFFF;
+  --bg-card2:      #F5FBF7;
+  --bg-header:     #D4F5DF;
+
+  --text-primary:  #1C1C1E;
+  --text-secondary:#636366;
+  --text-tertiary: #AEAEB2;
+
+  --divider:       rgba(40,168,69,.15);
+  --tab-bar-bg:    rgba(255,255,255,.85);
+}
+
+[data-theme="mint"][data-mode="dark"] {
+  --accent:        #30D158;
+  --accent-dark:   #28A845;
+  --accent-text:   #001F0A;
+  --accent-soft:   #001A0A;
+
+  --bg-page:       #000D04;
+  --bg-card:       #0D1C10;
+  --bg-card2:      #162B1A;
+  --bg-header:     #1E3A24;
+
+  --text-primary:  #FFFFFF;
+  --text-secondary:#AEAEB2;
+  --text-tertiary: #636366;
+
+  --divider:       rgba(50,200,90,.12);
+  --tab-bar-bg:    rgba(13,28,16,.92);
+}
+
+/* ── Base reset & global styles ───────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Smooth scrolling everywhere */
+  scroll-behavior: smooth;
+  /* Prevent font size inflation on iOS rotation */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  /* iOS safe areas (notch / home indicator) */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  min-height: 100dvh;
+  transition: background-color var(--transition), color var(--transition);
+  /* Prevent pull-to-refresh from firing inside the app */
+  overscroll-behavior: none;
+}
+
+/* Scrollbar style for desktop */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 4px; }
+
+/* ── Utility classes ──────────────────────────────────────── */
+
+/* Card */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* ── Glassmorphism card ──────────────────────────────────────
+   Glass cards need a colourful background behind them to look
+   their best — the blur makes whatever is behind them visible.
+   Use the .home-bg-blobs wrapper on the page to provide this. */
+.glass-card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 24px;
+  box-shadow:
+    0 8px 32px rgba(40, 30, 50, 0.08),
+    inset 0 1px 0 rgba(255,255,255,.8);
+  padding: 24px;
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+.glass-card:hover {
+  box-shadow:
+    0 12px 40px rgba(40, 30, 50, 0.12),
+    inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+/* Dark-mode glass: darker tint instead of white tint */
+[data-mode="dark"] .glass-card {
+  background: rgba(30, 28, 40, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255,255,255,.06);
+}
+[data-mode="dark"] .glass-card:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* ── Decorative gradient blob background (home page) ─────────
+   Place this div behind your content. The glass cards blur it. */
+.home-bg {
+  position: relative;
+  overflow: hidden;
+}
+.home-bg::before,
+.home-bg::after {
+  content: '';
+  position: fixed;   /* fixed so blobs don't scroll away */
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: .55;
+}
+/* Top-right blob — accent colour */
+.home-bg::before {
+  width: 380px; height: 380px;
+  top: -80px; right: -100px;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+}
+/* Bottom-left blob — complementary soft colour */
+.home-bg::after {
+  width: 320px; height: 320px;
+  bottom: 120px; left: -80px;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--accent) 40%, #a78bfa) 0%,
+    transparent 70%
+  );
+}
+/* Dark mode: lower opacity so blobs are more subtle */
+[data-mode="dark"] .home-bg::before,
+[data-mode="dark"] .home-bg::after { opacity: .30; }
+
+/* All direct children of home-bg need z-index > 0 to sit above blobs */
+.home-bg > * { position: relative; z-index: 1; }
+
+/* Hairline divider */
+.divider {
+  height: 1px;
+  background: var(--divider);
+}
+
+/* Accent colour fills */
+.accent-bg   { background-color: var(--accent); }
+.accent-text { color: var(--accent); }
+
+/* Section pill header (like in Apple Notes screenshots) */
+.section-pill {
+  background: var(--bg-header);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 16px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: lowercase;
+  letter-spacing: .3px;
+}
+
+/* Serif title */
+.title-serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+.title-serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Mono subtitle */
+.subtitle-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Floating action button */
+.fab {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow-float);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.fab:active {
+  transform: scale(.92);
+}
+
+/* Tab bar */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(60px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--tab-bar-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 100;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-family: var(--font-sans);
+  transition: color var(--transition), transform var(--transition);
+}
+
+.tab-item.active {
+  color: var(--accent-text, var(--accent));
+}
+
+/* On yellow/mint themes the icon itself IS yellow, so use --accent */
+.tab-item.active svg,
+.tab-item.active .tab-icon {
+  color: var(--accent);
+}
+
+.tab-item:active {
+  transform: scale(.9);
+}
+
+/* Page content area (leaves room for the tab bar) */
+.page-content {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+}
+
+/* ── Animations ───────────────────────────────────────────── */
+
+/* Page slide-in from right */
+@keyframes slideInRight {
+  from { transform: translateX(40px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+.page-enter {
+  animation: slideInRight 280ms cubic-bezier(.4,0,.2,1) both;
+}
+
+/* Bounce for buttons */
+@keyframes bounce-sm {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.15); }
+}
+.bounce-on-click:active {
+  animation: bounce-sm 200ms ease both;
+}
+
+/* Fade in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fadeIn 300ms ease both;
+}
+
+/* ── Money card colours ───────────────────────────────────── */
+.money-card-income   { --card-color: #34C759; }
+.money-card-spent    { --card-color: #FF3B30; }
+.money-card-left     { --card-color: #007AFF; }
+.money-card-savings  { --card-color: #AF52DE; }
+
+/* ══════════════════════════════════════════════════════════
+   TipTap Editor Styles
+   These control how the rich text looks inside the editor.
+   ══════════════════════════════════════════════════════════ */
+
+/* The editor container itself */
+.tiptap {
+  outline: none;
+  min-height: 240px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  caret-color: var(--accent);
+}
+
+/* Paragraphs */
+.tiptap p {
+  margin: 0 0 6px;
+}
+
+/* Headings — use the serif font */
+.tiptap h1 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 16px 0 4px;
+  color: var(--text-primary);
+}
+.tiptap h2 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 14px 0 4px;
+  color: var(--text-primary);
+}
+.tiptap h3 {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 0 4px;
+  color: var(--text-primary);
+}
+
+/* Bullet and ordered lists */
+.tiptap ul:not([data-type="taskList"]),
+.tiptap ol {
+  padding-left: 22px;
+  margin: 4px 0;
+}
+.tiptap li { margin: 3px 0; }
+
+/* Horizontal rule (divider line inside the note) */
+.tiptap hr {
+  border: none;
+  border-top: 1.5px solid var(--divider);
+  margin: 16px 0;
+}
+
+/* Bold and italic */
+.tiptap strong { font-weight: 700; }
+.tiptap em     { font-style: italic; }
+.tiptap u      { text-decoration: underline; }
+
+/* Blockquote */
+.tiptap blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  color: var(--text-secondary);
+  margin: 8px 0;
+}
+
+/* Code */
+.tiptap code {
+  font-family: var(--font-mono);
+  background: var(--bg-header);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 14px;
+}
+.tiptap pre {
+  background: var(--bg-header);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.tiptap pre code {
+  background: none;
+  padding: 0;
+}
+
+/* ── Task List (checklists) — round yellow checkboxes ──────── */
+.tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+
+.tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 7px 0;
+}
+
+/* The label wraps the real <input type="checkbox"> */
+.tiptap ul[data-type="taskList"] li > label {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+  cursor: pointer;
+}
+
+/* Hide the default checkbox and draw our own circle */
+.tiptap ul[data-type="taskList"] li > label > input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--divider);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: background 200ms, border-color 200ms, transform 150ms;
+  flex-shrink: 0;
+}
+
+/* When checked: fill with accent colour */
+.tiptap ul[data-type="taskList"] li > label > input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+/* Checkmark inside the circle */
+.tiptap ul[data-type="taskList"] li > label > input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 7px;
+  height: 11px;
+  border: 2.5px solid var(--accent-text);
+  border-top: none;
+  border-left: none;
+  transform: rotate(42deg);
+}
+
+/* Strike-through text on completed items */
+.tiptap ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  color: var(--text-tertiary);
+  transition: color 200ms;
+}
+
+/* The div containing the item text */
+.tiptap ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Placeholder text (shown when editor is empty) ────────── */
+.tiptap p.is-editor-empty:first-child::before,
+.tiptap .is-empty::before {
+  color: var(--text-tertiary);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  font-style: italic;
+}
+
+/* ── Cursor / selection ──────────────────────────────────── */
+.tiptap ::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* ── Confetti bounce when task completed ─────────────────── */
+@keyframes task-done-bounce {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3); }
+  70%  { transform: scale(0.9); }
+  100% { transform: scale(1.05); }
+}
+.tiptap ul[data-type="taskList"] li > label > input[type="checkbox"]:checked {
+  animation: task-done-bounce 350ms cubic-bezier(.4,0,.2,1) both;
+}
