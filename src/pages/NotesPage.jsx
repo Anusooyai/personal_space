@@ -4,7 +4,8 @@
 // Tap "+" → create a new folder.
 // Tap a folder's "..." → rename or delete it.
 
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Plus, ChevronRight, Search, Folder, Trash2, MoreHorizontal, Check, X } from 'lucide-react'
 import { db, createFolder, renameFolder, deleteFolderSafely } from '../db/db'
@@ -15,6 +16,32 @@ const EMOJI_OPTIONS = ['📓','🎓','💡','📖','🛍️','🌱','🏠','💼
 // ── A single folder row ───────────────────────────────────────
 function FolderRow({ folder, noteCount, onPress, onEdit, onDelete, canDelete = true }) {
   const [showMenu, setShowMenu] = useState(false)
+  const [menuPos, setMenuPos] = useState({ top: 0, right: 0 })
+  const buttonRef = useRef(null)
+
+  const handleToggleMenu = (e) => {
+    e.stopPropagation()
+    if (!showMenu && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
+      const right = Math.max(16, window.innerWidth - rect.right)
+      const top = rect.bottom + 4
+      setMenuPos({ top, right })
+      setShowMenu(true)
+    } else {
+      setShowMenu(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!showMenu) return
+    const handleDismiss = () => setShowMenu(false)
+    window.addEventListener('scroll', handleDismiss, true)
+    window.addEventListener('resize', handleDismiss)
+    return () => {
+      window.removeEventListener('scroll', handleDismiss, true)
+      window.removeEventListener('resize', handleDismiss)
+    }
+  }, [showMenu])
 
   return (
     <div
@@ -24,11 +51,10 @@ function FolderRow({ folder, noteCount, onPress, onEdit, onDelete, canDelete = t
         gap: 12,
         padding: '10px 16px',
         cursor: 'pointer',
-        position: 'relative',
       }}
       onClick={onPress}
     >
-      {/* Emoji icon in a rounded yellow square */}
+      {/* Emoji icon in a rounded square */}
       <div
         style={{
           width: 36, height: 36,
@@ -44,61 +70,133 @@ function FolderRow({ folder, noteCount, onPress, onEdit, onDelete, canDelete = t
       </div>
 
       {/* Folder name */}
-      <span style={{ flex: 1, fontSize: 16, color: 'var(--text-primary)', fontWeight: 400 }}>
-        {folder.name.replace(/^\S+\s/, '')} {/* strip the emoji prefix since we show it in icon */}
+      <span style={{ flex: 1, fontSize: 16, color: 'var(--text-primary)', fontWeight: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {folder.name.replace(/^\S+\s/, '')}
       </span>
 
       {/* Note count */}
-      <span style={{ fontSize: 14, color: 'var(--text-tertiary)', marginRight: 2 }}>
+      <span style={{ fontSize: 14, color: 'var(--text-tertiary)', flexShrink: 0 }}>
         {noteCount}
       </span>
-      <ChevronRight size={15} color="var(--text-tertiary)" />
 
       {/* "..." context menu button with min 44×44px touch target */}
       <button
-        onClick={(e) => { e.stopPropagation(); setShowMenu(v => !v) }}
+        ref={buttonRef}
+        onClick={handleToggleMenu}
         style={{
-          position: 'absolute', right: 32,
-          minWidth: 44, minHeight: 44,
-          background: 'none', border: 'none', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--text-tertiary)', borderRadius: 8,
+          width: 44,
+          height: 44,
+          minWidth: 44,
+          minHeight: 44,
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--text-tertiary)',
+          borderRadius: 8,
+          padding: 0,
+          flexShrink: 0,
+          margin: '0 -8px 0 -4px',
         }}
         aria-label="Folder options"
       >
-        <MoreHorizontal size={18} />
+        <MoreHorizontal size={20} />
       </button>
 
-      {/* Dropdown mini-menu */}
-      {showMenu && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            position: 'absolute', right: 16, top: 44, zIndex: 50,
-            background: 'var(--bg-card)', borderRadius: 12,
-            boxShadow: 'var(--shadow-float)',
-            overflow: 'hidden', minWidth: 150,
-            border: '1px solid var(--divider)',
-          }}
-        >
-          <button
-            onClick={() => { setShowMenu(false); onEdit() }}
-            style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '12px 16px', minHeight: 44, textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-primary)' }}
+      <ChevronRight size={15} color="var(--text-tertiary)" style={{ flexShrink: 0 }} />
+
+      {/* Dropdown menu rendered in React Portal to prevent clipping by overflow:hidden containers */}
+      {showMenu && createPortal(
+        <>
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9998,
+              background: 'transparent',
+            }}
+            onClick={(e) => {
+              e.stopPropagation()
+              setShowMenu(false)
+            }}
+            onTouchStart={(e) => {
+              e.stopPropagation()
+              setShowMenu(false)
+            }}
+          />
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              top: menuPos.top,
+              right: menuPos.right,
+              zIndex: 9999,
+              background: 'var(--bg-card)',
+              borderRadius: 14,
+              boxShadow: '0 8px 24px rgba(0,0,0,0.18), var(--shadow-float)',
+              minWidth: 160,
+              border: '1px solid var(--divider)',
+              overflow: 'hidden',
+            }}
           >
-            ✏️ Rename
-          </button>
-          {canDelete && (
-            <>
-              <div className="divider" />
-              <button
-                onClick={() => { setShowMenu(false); onDelete() }}
-                style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '12px 16px', minHeight: 44, textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: 14, color: '#FF3B30' }}
-              >
-                🗑️ Delete folder
-              </button>
-            </>
-          )}
-        </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                setShowMenu(false)
+                onEdit()
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                width: '100%',
+                padding: '12px 16px',
+                minHeight: 44,
+                textAlign: 'left',
+                border: 'none',
+                background: 'none',
+                cursor: 'pointer',
+                fontSize: 15,
+                fontWeight: 500,
+                color: 'var(--text-primary)',
+              }}
+            >
+              <span style={{ fontSize: 16 }}>✏️</span> Rename
+            </button>
+            {canDelete && (
+              <>
+                <div className="divider" style={{ margin: 0 }} />
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setShowMenu(false)
+                    onDelete()
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    width: '100%',
+                    padding: '12px 16px',
+                    minHeight: 44,
+                    textAlign: 'left',
+                    border: 'none',
+                    background: 'none',
+                    cursor: 'pointer',
+                    fontSize: 15,
+                    fontWeight: 500,
+                    color: '#FF3B30',
+                  }}
+                >
+                  <Trash2 size={16} color="#FF3B30" /> Delete folder
+                </button>
+              </>
+            )}
+          </div>
+        </>,
+        document.body
       )}
     </div>
   )
@@ -469,7 +567,7 @@ export default function NotesPage() {
     : folders
 
   return (
-    <div className="page-content page-enter" style={{ paddingBottom: 80 }}>
+    <div className="page-content page-enter">
 
       {/* ── Toast message ───────────────────────────────────── */}
       {toastMessage && (
@@ -579,7 +677,7 @@ export default function NotesPage() {
                 <FolderRow
                   folder={folder}
                   noteCount={noteCounts[folder.id] || 0}
-                  canDelete={folders.length > 1}
+                  canDelete={true}
                   onPress={() => navigate(`/notes/folder/${folder.id}`)}
                   onEdit={() => setEditFolder({ ...folder, rawName: folder.name.replace(/^\S+\s/, '') })}
                   onDelete={() => handleInitiateDelete(folder)}

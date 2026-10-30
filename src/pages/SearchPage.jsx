@@ -94,7 +94,7 @@ export default function SearchPage() {
   const totalResults = matchedNotes.length + matchedTasks.length + matchedTxs.length
 
   return (
-    <div className="page-content page-enter" style={{ paddingBottom: 100 }}>
+    <div className="page-content page-enter">
 
       {/* ── HEADER + SEARCH BAR ──────────────────────────── */}
       <div style={{ padding: '52px 16px 16px' }}>

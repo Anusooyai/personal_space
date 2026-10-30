@@ -538,7 +538,7 @@ export default function MoneyPage() {
   }
 
   return (
-    <div className="page-content page-enter home-bg" style={{ paddingBottom: 100 }}>
+    <div className="page-content page-enter home-bg">
 
       {/* ── HEADER ─────────────────────────────────────────── */}
       <div style={{ padding: '52px 20px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>

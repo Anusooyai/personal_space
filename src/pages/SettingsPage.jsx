@@ -329,7 +329,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="page-content page-enter" style={{ paddingBottom: 100 }}>
+    <div className="page-content page-enter">
 
       {/* ── HEADER ─────────────────────────────────────────── */}
       <div style={{ padding: '52px 20px 24px' }}>

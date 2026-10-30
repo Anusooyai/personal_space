@@ -639,7 +639,7 @@ export default function TasksPage() {
   const listColor = activeList?.color || 'var(--accent)'
 
   return (
-    <div className="page-content page-enter" style={{ paddingBottom: 100 }}>
+    <div className="page-content page-enter">
 
       {/* ── HEADER ───────────────────────────────────────────── */}
       <div style={{ padding: '52px 20px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>

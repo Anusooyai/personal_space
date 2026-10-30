@@ -424,7 +424,7 @@ export default function FolderPage() {
     : '…'
 
   return (
-    <div className="page-content page-enter" style={{ paddingBottom: 80 }}>
+    <div className="page-content page-enter">
 
       {/* ── Top bar ──────────────────────────────────────── */}
       <div style={{

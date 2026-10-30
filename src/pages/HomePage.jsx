@@ -235,8 +235,8 @@ export default function HomePage() {
 
   return (
     <div
-      className="page-enter home-bg"
-      style={{ paddingBottom: 88, minHeight: '100dvh', background: 'var(--bg-page)' }}
+      className="page-content page-enter home-bg"
+      style={{ minHeight: '100dvh', background: 'var(--bg-page)' }}
     >
 
       {/* ── 1. GREETING ──────────────────────────────────── */}
